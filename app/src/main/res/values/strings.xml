@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Adaptive Widgets</string>
+    <string name="widget_description">Custom scrollable app grid widgets</string>
+</resources>

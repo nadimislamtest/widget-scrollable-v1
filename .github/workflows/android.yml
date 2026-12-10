@@ -20,10 +20,8 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: 13114758
-          packages: platform-tools
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
           accept-android-sdk-licenses: true
-      - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

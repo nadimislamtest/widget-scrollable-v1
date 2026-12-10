@@ -22,6 +22,9 @@ class AppGridWidgetProvider:AppWidgetProvider(){
    val cfg=WidgetPrefs.load(c,id);val v=RemoteViews(c.packageName,R.layout.widget_grid)
    val svc=Intent(c,AppGridRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).also{it.data=Uri.parse(it.toUri(Intent.URI_INTENT_SCHEME)+"/$id")}
    v.setRemoteAdapter(R.id.widget_grid,svc)
+   val template=Intent(c,AppLaunchActivity::class.java)
+   val launchPendingIntent=PendingIntent.getActivity(c,id+100000,template,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+   v.setPendingIntentTemplate(R.id.widget_grid,launchPendingIntent)
    val widthDp=m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,180).coerceAtLeast(80)
    val density=c.resources.displayMetrics.density
    val cols=cfg.columns.coerceIn(2,6);val gapPx=(cfg.gap*density).toInt()

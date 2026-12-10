@@ -35,7 +35,7 @@ class AppGridWidgetProvider : AppWidgetProvider() {
             val o = m.getAppWidgetOptions(id)
             val landscape = c.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
             val wKey = if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
-            val hKey = if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+            val hKey = if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
             val w = o.getInt(wKey, 110).coerceAtLeast(40)
             val h = o.getInt(hKey, 110).coerceAtLeast(40)
             return WidgetSize(w, h)

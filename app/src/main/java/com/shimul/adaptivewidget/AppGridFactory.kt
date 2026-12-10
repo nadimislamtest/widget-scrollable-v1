@@ -28,10 +28,8 @@ class AppGridFactory(private val c:Context,private val id:Int):RemoteViewsServic
    val iconDp=cfg.iconSize.coerceAtMost(cellDp-8).coerceAtLeast(20).toFloat()
    if(Build.VERSION.SDK_INT>=31){v.setViewLayoutWidth(R.id.app_icon,iconDp,TypedValue.COMPLEX_UNIT_DIP);v.setViewLayoutHeight(R.id.app_icon,iconDp,TypedValue.COMPLEX_UNIT_DIP)}
    v.setTextViewTextSize(R.id.app_label,TypedValue.COMPLEX_UNIT_SP,if(columns>=5)9f else 10f)
-   pm.getLaunchIntentForPackage(pkg)?.let{launch->
-    val pi=android.app.PendingIntent.getActivity(c,id*10000+position,launch,android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
-    v.setOnClickPendingIntent(R.id.app_icon,pi);v.setOnClickPendingIntent(R.id.app_label,pi)
-   }
+   val fillIn=android.content.Intent().putExtra(AppLaunchActivity.EXTRA_PACKAGE,pkg)
+   v.setOnClickFillInIntent(R.id.app_icon,fillIn);v.setOnClickFillInIntent(R.id.app_label,fillIn)
   }catch(_:Exception){v.setTextViewText(R.id.app_label,"Unavailable")}
   return v
  }

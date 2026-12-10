@@ -47,6 +47,7 @@ class AppGridWidgetProvider : AppWidgetProvider() {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .setData(Uri.parse("adaptive-widgets://collection/$id"))
             views.setRemoteAdapter(R.id.widget_grid, serviceIntent)
+            views.setEmptyView(R.id.widget_grid, R.id.widget_empty)
 
             val templateIntent = Intent(c, AppLaunchActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)

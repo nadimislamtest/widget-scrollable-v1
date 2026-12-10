@@ -1,4 +1,5 @@
 package com.shimul.adaptivewidget
+
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -20,74 +21,135 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-data class AppEntry(val pkg:String,val label:String)
-class WidgetConfigActivity:ComponentActivity(){
- override fun onCreate(savedInstanceState:Bundle?){
-  super.onCreate(savedInstanceState)
-  val id=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
-  if(id<0){setResult(Activity.RESULT_CANCELED);finish();return}
-  val initial=WidgetPrefs.load(this,id)
-  val apps=packageManager.getInstalledApplications(0).mapNotNull{a->
-   if(a.packageName==packageName||packageManager.getLaunchIntentForPackage(a.packageName)==null)null
-   else AppEntry(a.packageName,packageManager.getApplicationLabel(a).toString())
-  }.sortedBy{it.label.lowercase()}
-  setContent{
-   var selectedOrder by remember{mutableStateOf(initial.packages.filter{p->apps.any{it.pkg==p}})}
-   var cols by remember{mutableIntStateOf(initial.columns)}
-   var iconSize by remember{mutableFloatStateOf(initial.iconSize.toFloat())}
-   var gap by remember{mutableFloatStateOf(initial.gap.toFloat())}
-   var labels by remember{mutableStateOf(initial.showLabels)}
-   var bg by remember{mutableIntStateOf(initial.backgroundColor)}
-   var query by remember{mutableStateOf("")}
-   val darkGlass=0xCC17212B.toInt();val black=0xF0000000.toInt();val clear=0x66101720
-   MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xFF75E0C2),background=Color(0xFF101820),surface=Color(0xFF1B2833))){
-    Column(Modifier.fillMaxSize().background(Color(0xFF101820)).padding(16.dp)){
-     Text("Configure widget",color=Color.White,fontSize=24.sp)
-     Text("${selectedOrder.size} apps selected",color=Color(0xFF9DB2C0))
-     Spacer(Modifier.height(8.dp))
-     Text("Grid columns",color=Color.White)
-     Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){(2..6).forEach{n->FilterChip(selected=cols==n,onClick={cols=n},label={Text("$n")})}}
-     Text("Icon size · ${iconSize.toInt()} dp",color=Color.White)
-     Slider(value=iconSize,onValueChange={iconSize=it},valueRange=24f..56f)
-     Text("Icon spacing · ${gap.toInt()} dp",color=Color.White)
-     Slider(value=gap,onValueChange={gap=it},valueRange=0f..14f)
-     Row(verticalAlignment=Alignment.CenterVertically){Text("Show app names",color=Color.White,modifier=Modifier.weight(1f));Switch(labels,{labels=it})}
-     Text("Widget background",color=Color.White)
-     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-      FilterChip(selected=bg==darkGlass,onClick={bg=darkGlass},label={Text("Glass")})
-      FilterChip(selected=bg==black,onClick={bg=black},label={Text("AMOLED")})
-      FilterChip(selected=bg==clear,onClick={bg=clear},label={Text("Subtle")})
-     }
-     if(selectedOrder.isNotEmpty()){
-      Text("Selected order · use arrows to rearrange",color=Color(0xFF75E0C2),fontSize=13.sp)
-      selectedOrder.take(4).forEachIndexed{index,pkg->
-       val title=apps.firstOrNull{it.pkg==pkg}?.label?:pkg
-       Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()){
-        Text(title,color=Color.White,modifier=Modifier.weight(1f),maxLines=1)
-        IconButton(onClick={if(index>0){val a=selectedOrder.toMutableList();val t=a[index];a[index]=a[index-1];a[index-1]=t;selectedOrder=a}},enabled=index>0){Icon(Icons.Rounded.ArrowUpward,null,tint=Color.White)}
-        IconButton(onClick={if(index<selectedOrder.lastIndex){val a=selectedOrder.toMutableList();val t=a[index];a[index]=a[index+1];a[index+1]=t;selectedOrder=a}},enabled=index<selectedOrder.lastIndex){Icon(Icons.Rounded.ArrowDownward,null,tint=Color.White)}
-       }
-      }
-     }
-     OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),label={Text("Search installed apps")},singleLine=true)
-     LazyColumn(Modifier.weight(1f)){
-      items(apps.filter{it.label.contains(query,true)||it.pkg.contains(query,true)},key={it.pkg}){a->
-       val checked=a.pkg in selectedOrder
-       Row(Modifier.fillMaxWidth().clickable{
-        selectedOrder=if(checked)selectedOrder-a.pkg else selectedOrder+a.pkg
-       }.padding(vertical=5.dp),verticalAlignment=Alignment.CenterVertically){
-        Checkbox(checked,{v->selectedOrder=if(v)selectedOrder+a.pkg else selectedOrder-a.pkg})
-        Text(a.label,color=Color.White)
-       }
-      }
-     }
-     Button(onClick={
-      WidgetPrefs.save(this@WidgetConfigActivity,id,initial.copy(packages=selectedOrder,columns=cols,iconSize=iconSize.toInt(),gap=gap.toInt(),showLabels=labels,backgroundColor=bg))
-      AppGridWidgetProvider.update(this@WidgetConfigActivity,AppWidgetManager.getInstance(this@WidgetConfigActivity),id)
-      setResult(Activity.RESULT_OK,Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id));finish()
-     },modifier=Modifier.fillMaxWidth()){Text("Save widget")}
+
+data class AppEntry(val pkg: String, val label: String)
+
+class WidgetConfigActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
+        val isDefaultSetup = id < 0
+        if (!isDefaultSetup && id == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            setResult(Activity.RESULT_CANCELED)
+            finish()
+            return
+        }
+
+        val apps = packageManager.getInstalledApplications(0).mapNotNull { app ->
+            if (app.packageName == packageName || packageManager.getLaunchIntentForPackage(app.packageName) == null) null
+            else AppEntry(app.packageName, packageManager.getApplicationLabel(app).toString())
+        }.sortedBy { it.label.lowercase() }
+
+        val initial = if (isDefaultSetup) WidgetPrefs.loadDefault(this) else WidgetPrefs.load(this, id)
+        setContent {
+            var selectedOrder by remember { mutableStateOf(initial.packages.filter { p -> apps.any { it.pkg == p } }) }
+            var columns by remember { mutableIntStateOf(initial.columns) }
+            var iconSize by remember { mutableFloatStateOf(initial.iconSize.toFloat()) }
+            var gap by remember { mutableFloatStateOf(initial.gap.toFloat()) }
+            var labels by remember { mutableStateOf(initial.showLabels) }
+            var backgroundColor by remember { mutableIntStateOf(initial.backgroundColor) }
+            var query by remember { mutableStateOf("") }
+
+            val glass = 0xCC17212B.toInt()
+            val amoled = 0xF0000000.toInt()
+            val subtle = 0x66101720
+            MaterialTheme(colorScheme = darkColorScheme(
+                primary = Color(0xFF75E0C2),
+                background = Color(0xFF101820),
+                surface = Color(0xFF1B2833)
+            )) {
+                Column(Modifier.fillMaxSize().background(Color(0xFF101820)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text("Choose apps for your widget", color = Color.White, fontSize = 22.sp)
+                    Text("${selectedOrder.size} apps selected", color = Color(0xFF75E0C2), fontSize = 14.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Columns · $columns", color = Color.White)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        (2..6).forEach { n -> FilterChip(selected = columns == n, onClick = { columns = n }, label = { Text("$n") }) }
+                    }
+                    Text("Icon size · ${iconSize.toInt()} dp", color = Color.White)
+                    Slider(value = iconSize, onValueChange = { iconSize = it }, valueRange = 24f..56f)
+                    Text("Spacing · ${gap.toInt()} dp", color = Color.White)
+                    Slider(value = gap, onValueChange = { gap = it }, valueRange = 0f..14f)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Show app names", color = Color.White, modifier = Modifier.weight(1f))
+                        Switch(checked = labels, onCheckedChange = { labels = it })
+                    }
+                    Text("Background", color = Color.White)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = backgroundColor == glass, onClick = { backgroundColor = glass }, label = { Text("Glass") })
+                        FilterChip(selected = backgroundColor == amoled, onClick = { backgroundColor = amoled }, label = { Text("AMOLED") })
+                        FilterChip(selected = backgroundColor == subtle, onClick = { backgroundColor = subtle }, label = { Text("Subtle") })
+                    }
+                    OutlinedTextField(
+                        value = query, onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Search installed apps") }, singleLine = true
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Installed apps", color = Color(0xFF75E0C2))
+                        TextButton(onClick = { selectedOrder = apps.map { it.pkg } }) { Text("Select all") }
+                        TextButton(onClick = { selectedOrder = emptyList() }) { Text("Clear") }
+                    }
+                    LazyColumn(Modifier.weight(1f)) {
+                        items(apps.filter { it.label.contains(query, true) || it.pkg.contains(query, true) }, key = { it.pkg }) { app ->
+                            val checked = app.pkg in selectedOrder
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    selectedOrder = if (checked) selectedOrder - app.pkg else selectedOrder + app.pkg
+                                }.padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = { value ->
+                                    selectedOrder = if (value) selectedOrder + app.pkg else selectedOrder - app.pkg
+                                })
+                                Text(app.label, color = Color.White, modifier = Modifier.weight(1f), maxLines = 1)
+                                if (checked) {
+                                    val index = selectedOrder.indexOf(app.pkg)
+                                    IconButton(onClick = {
+                                        if (index > 0) {
+                                            val list = selectedOrder.toMutableList()
+                                            val item = list.removeAt(index)
+                                            list.add(index - 1, item)
+                                            selectedOrder = list
+                                        }
+                                    }, enabled = index > 0) {
+                                        Icon(Icons.Rounded.ArrowUpward, null, tint = Color.White)
+                                    }
+                                    IconButton(onClick = {
+                                        if (index < selectedOrder.lastIndex) {
+                                            val list = selectedOrder.toMutableList()
+                                            val item = list.removeAt(index)
+                                            list.add(index + 1, item)
+                                            selectedOrder = list
+                                        }
+                                    }, enabled = index < selectedOrder.lastIndex) {
+                                        Icon(Icons.Rounded.ArrowDownward, null, tint = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            val config = WidgetConfig(
+                                packages = selectedOrder, columns = columns, iconSize = iconSize.toInt(),
+                                gap = gap.toInt(), showLabels = labels, backgroundColor = backgroundColor
+                            )
+                            if (isDefaultSetup) {
+                                WidgetPrefs.saveDefault(this@WidgetConfigActivity, config)
+                            } else {
+                                WidgetPrefs.save(this@WidgetConfigActivity, id, config)
+                                AppGridWidgetProvider.update(
+                                    this@WidgetConfigActivity, AppWidgetManager.getInstance(this@WidgetConfigActivity), id
+                                )
+                                setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
+                            }
+                            finish()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (isDefaultSetup) "Save app selection" else "Save widget") }
+                }
+            }
+        }
     }
-   }
-  }
- }
 }

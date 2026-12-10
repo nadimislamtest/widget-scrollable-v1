@@ -63,7 +63,7 @@ class WidgetConfigActivity : ComponentActivity() {
         val initial = if (isDefaultSetup) WidgetPrefs.loadDefault(this) else WidgetPrefs.load(this, id)
         setContent {
             var selectedOrder by remember { mutableStateOf(initial.packages.filter { p -> apps.any { it.pkg == p } }) }
-            var columns by remember { mutableIntStateOf(2) }
+            var columns by remember { mutableIntStateOf(initial.columns.coerceIn(2, 6)) }
             var iconSize by remember { mutableFloatStateOf(initial.iconSize.toFloat()) }
             var gap by remember { mutableFloatStateOf(initial.gap.toFloat()) }
             var labels by remember { mutableStateOf(initial.showLabels) }
@@ -90,6 +90,13 @@ class WidgetConfigActivity : ComponentActivity() {
                         Text("Show app names", color = Color.White, modifier = Modifier.weight(1f))
                         Switch(checked = labels, onCheckedChange = { labels = it })
                     }
+                    Text("Folder grid layout", color = Color(0xFF75E0C2), fontSize = 16.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = columns == 2, onClick = { columns = 2 }, label = { Text("2 × 2") })
+                        FilterChip(selected = columns == 5, onClick = { columns = 5 }, label = { Text("5 × 6") })
+                        FilterChip(selected = columns == 6, onClick = { columns = 6 }, label = { Text("6 cols") })
+                    }
+                    Text("5 × 6 mode opens a scrollable app grid; use compact widgets to place up to three folders across a 5-column home screen.", color = Color(0xFFB7C7D1), fontSize = 11.sp)
                     Text("Background", color = Color.White)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = backgroundColor == glass, onClick = { backgroundColor = glass }, label = { Text("Glass") })

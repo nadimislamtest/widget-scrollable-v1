@@ -40,7 +40,7 @@ class AppGridFactory(private val c:Context,private val id:Int):RemoteViewsServic
         val byWidth=((width-14)/2f)
         val byHeight=((height-10)/2f)
         val tile=byWidth.coerceAtMost(byHeight.coerceAtLeast(28f)).coerceIn(24f,124f)
-        val icon=(tile*(if(tile<48f).62f else .66f)).toInt().coerceIn(16,82)
+        val icon=(tile*(if(tile < 48f) 0.62f else 0.66f)).toInt().coerceIn(16,82)
         val pad=(tile*.055f*density).toInt().coerceAtLeast((2*density).toInt())
         try {
             val pm=c.packageManager

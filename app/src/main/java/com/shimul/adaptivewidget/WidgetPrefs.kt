@@ -4,7 +4,7 @@ import android.content.Context
 
 data class WidgetConfig(
     val packages: List<String> = emptyList(),
-    val columns: Int = 4,
+    val columns: Int = 2,
     val iconSize: Int = 40,
     val gap: Int = 5,
     val showLabels: Boolean = true,
@@ -38,7 +38,7 @@ object WidgetPrefs {
         val k = "default"
         return WidgetConfig(
             packages = p.getString("$k.apps", "")!!.split("|").filter { it.isNotBlank() },
-            columns = p.getInt("$k.columns", 4),
+            columns = p.getInt("$k.columns", 2),
             iconSize = p.getInt("$k.icon", 40),
             gap = p.getInt("$k.gap", 5),
             showLabels = p.getBoolean("$k.labels", true),

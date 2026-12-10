@@ -3,24 +3,26 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="3dp"
-    android:background="@drawable/widget_background">
+    android:background="@android:color/transparent">
 
     <GridLayout
         android:id="@+id/widget_grid"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:alignmentMode="alignMargins"
         android:columnCount="2"
         android:rowCount="2"
         android:gravity="center"
         android:useDefaultMargins="false"
-        android:padding="3dp" />
+        android:padding="3dp"
+        android:background="@drawable/widget_background" />
 
     <TextView
         android:id="@+id/widget_empty"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:gravity="center"
         android:text="Tap to choose apps"
         android:textColor="#FFFFFFFF"

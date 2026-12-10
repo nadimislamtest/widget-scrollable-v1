@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 
 class AppGridWidgetProvider : AppWidgetProvider() {
@@ -18,15 +19,12 @@ class AppGridWidgetProvider : AppWidgetProvider() {
             manager.getAppWidgetIds(ComponentName(c, AppGridWidgetProvider::class.java)).forEach { update(c, manager, it) }
         }
     }
-
     override fun onUpdate(c: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { update(c, manager, it) }
     }
-
     override fun onAppWidgetOptionsChanged(c: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) {
         update(c, manager, id)
     }
-
     override fun onDeleted(c: Context, ids: IntArray) {
         ids.forEach { WidgetPrefs.delete(c, it) }
     }
@@ -40,12 +38,10 @@ class AppGridWidgetProvider : AppWidgetProvider() {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .also { it.data = Uri.parse(it.toUri(Intent.URI_INTENT_SCHEME) + "/$id") }
             views.setRemoteAdapter(R.id.widget_grid, service)
-
             val template = Intent(c, AppLaunchActivity::class.java)
-            val launchIntent = PendingIntent.getActivity(
-                c, id + 100000, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-            )
-            views.setPendingIntentTemplate(R.id.widget_grid, launchIntent)
+            val launch = PendingIntent.getActivity(c, id + 100000, template,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+            views.setPendingIntentTemplate(R.id.widget_grid, launch)
 
             val options = manager.getAppWidgetOptions(id)
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180).coerceAtLeast(80)
@@ -60,18 +56,20 @@ class AppGridWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_grid, "setHorizontalSpacing", gapPx)
             views.setInt(R.id.widget_grid, "setVerticalSpacing", gapPx)
 
-            val background = when (config.backgroundColor) {
+            val bg = when (config.backgroundColor) {
                 0xF0000000.toInt() -> R.drawable.widget_background_black
                 0x66101720 -> R.drawable.widget_background_subtle
                 else -> R.drawable.widget_background
             }
-            views.setInt(R.id.widget_root, "setBackgroundResource", background)
-            val edit = Intent(c, WidgetConfigActivity::class.java)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            views.setOnClickPendingIntent(
-                R.id.widget_root,
-                PendingIntent.getActivity(c, id, edit, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            )
+            views.setInt(R.id.widget_root, "setBackgroundResource", bg)
+            views.setViewVisibility(R.id.widget_empty, if (config.packages.isEmpty()) View.VISIBLE else View.GONE)
+            val click = if (config.packages.isEmpty()) {
+                Intent(c, WidgetConfigActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            } else {
+                Intent(c, FolderActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            }
+            views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, id, click,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             manager.updateAppWidget(id, views)
             manager.notifyAppWidgetViewDataChanged(id, R.id.widget_grid)
         }

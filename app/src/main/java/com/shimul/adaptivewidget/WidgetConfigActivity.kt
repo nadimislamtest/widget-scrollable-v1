@@ -108,7 +108,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(columns),
                             modifier = Modifier.fillMaxWidth().height(112.dp)
-                                .background(Color(0x332FFFFFFF), RoundedCornerShape(18.dp)).padding(6.dp),
+                                .background(Color(0x33FFFFFF), RoundedCornerShape(18.dp)).padding(6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {

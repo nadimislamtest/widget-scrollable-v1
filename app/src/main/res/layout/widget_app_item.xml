@@ -1,7 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
- android:id="@+id/app_tile" android:layout_width="match_parent" android:layout_height="72dp"
- android:gravity="center" android:orientation="vertical" android:padding="5dp" android:background="@drawable/widget_icon_tile">
- <ImageView android:id="@+id/app_icon" android:layout_width="42dp" android:layout_height="42dp" android:scaleType="fitCenter"/>
- <TextView android:id="@+id/app_label" android:layout_width="match_parent" android:layout_height="wrap_content"
-  android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="10sp" android:maxLines="1" android:ellipsize="end" android:paddingTop="3dp"/>
+    android:id="@+id/app_tile"
+    android:layout_width="56dp"
+    android:layout_height="64dp"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="3dp"
+    android:background="@drawable/widget_icon_tile">
+
+    <ImageView
+        android:id="@+id/app_icon"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/app_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="#FFFFFFFF"
+        android:textSize="9sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:paddingTop="2dp" />
 </LinearLayout>

@@ -1,0 +1,26 @@
+name: Import resize reference source (temporary)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download reference project without modifying its repository
+        run: |
+          curl -L --fail --retry 3 -o reference.zip https://raw.githubusercontent.com/nadimislamtest/widget/main/GlassWidgetMaker-Updated.zip
+          mkdir reference
+          unzip -q reference.zip -d reference
+          test -d reference/GlassWidgetMaker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resize-reference-source
+          path: reference/GlassWidgetMaker
+          retention-days: 1

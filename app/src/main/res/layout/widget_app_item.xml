@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/app_tile"
     android:layout_width="56dp"
-    android:layout_height="64dp"
+    android:layout_height="56dp"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="3dp"
@@ -10,8 +10,8 @@
 
     <ImageView
         android:id="@+id/app_icon"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:scaleType="fitCenter" />
 
     <TextView

@@ -3,18 +3,45 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:background="@drawable/widget_background">
 
-    <GridLayout
+    <GridView
         android:id="@+id/widget_grid"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:alignmentMode="alignMargins"
-        android:columnCount="2"
-        android:rowCount="2"
+        android:numColumns="2"
+        android:horizontalSpacing="4dp"
+        android:verticalSpacing="4dp"
+        android:stretchMode="columnWidth"
         android:gravity="center"
-        android:useDefaultMargins="false"
-        android:padding="3dp"
-        android:background="@drawable/widget_background" />
+        android:padding="4dp"
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        android:background="@android:color/transparent" />
+
+    <TextView
+        android:id="@+id/widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="Add apps to this folder"
+        android:textColor="#B8FFFFFF"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_open_folder"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="3dp"
+        android:gravity="center"
+        android:background="@drawable/widget_icon_tile"
+        android:text="↗"
+        android:textColor="#FFFFFFFF"
+        android:textSize="17sp"
+        android:contentDescription="Open full folder"
+        android:clickable="true"
+        android:focusable="true" />
 </FrameLayout>

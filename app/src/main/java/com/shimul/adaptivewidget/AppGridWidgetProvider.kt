@@ -38,7 +38,7 @@ class AppGridWidgetProvider : AppWidgetProvider() {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .also { it.data = Uri.parse(it.toUri(Intent.URI_INTENT_SCHEME) + "/$id") }
             views.setRemoteAdapter(R.id.widget_grid, service)
-            val template = Intent(c, AppLaunchActivity::class.java)
+            val template = Intent(c, FolderActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             val launch = PendingIntent.getActivity(c, id + 100000, template,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
             views.setPendingIntentTemplate(R.id.widget_grid, launch)

@@ -2,12 +2,18 @@ package com.shimul.adaptivewidget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.TypedValue
 import android.widget.RemoteViews
 class AppGridWidgetProvider:AppWidgetProvider(){
+ override fun onReceive(c:Context,intent:Intent){
+  super.onReceive(c,intent)
+  if((intent.action==Intent.ACTION_PACKAGE_REMOVED&&!intent.getBooleanExtra(Intent.EXTRA_REPLACING,false))||intent.action==Intent.ACTION_MY_PACKAGE_REPLACED){
+   val m=AppWidgetManager.getInstance(c);val ids=m.getAppWidgetIds(ComponentName(c,AppGridWidgetProvider::class.java));ids.forEach{update(c,m,it)}
+  }
+ }
  override fun onUpdate(c:Context,m:AppWidgetManager,ids:IntArray){ids.forEach{update(c,m,it)}}
  override fun onAppWidgetOptionsChanged(c:Context,m:AppWidgetManager,id:Int,o:android.os.Bundle){update(c,m,id)}
  override fun onDeleted(c:Context,ids:IntArray){ids.forEach{WidgetPrefs.delete(c,it)}}

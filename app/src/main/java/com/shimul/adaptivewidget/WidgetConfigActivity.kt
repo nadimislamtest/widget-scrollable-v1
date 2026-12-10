@@ -63,8 +63,6 @@ class WidgetConfigActivity : ComponentActivity() {
         val initial = if (isDefaultSetup) WidgetPrefs.loadDefault(this) else WidgetPrefs.load(this, id)
         setContent {
             var selectedOrder by remember { mutableStateOf(initial.packages.filter { p -> apps.any { it.pkg == p } }) }
-            var iconSize by remember { mutableFloatStateOf(initial.iconSize.toFloat()) }
-            var gap by remember { mutableFloatStateOf(initial.gap.toFloat()) }
             var labels by remember { mutableStateOf(initial.showLabels) }
             var backgroundColor by remember { mutableIntStateOf(initial.backgroundColor) }
             var query by remember { mutableStateOf("") }
@@ -81,10 +79,6 @@ class WidgetConfigActivity : ComponentActivity() {
                     Text("Choose apps for your widget", color = Color.White, fontSize = 22.sp)
                     Text("${selectedOrder.size} apps selected", color = Color(0xFF75E0C2), fontSize = 14.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("Icon size · ${iconSize.toInt()} dp", color = Color.White)
-                    Slider(value = iconSize, onValueChange = { iconSize = it }, valueRange = 24f..56f)
-                    Text("Spacing · ${gap.toInt()} dp", color = Color.White)
-                    Slider(value = gap, onValueChange = { gap = it }, valueRange = 0f..14f)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Show app names", color = Color.White, modifier = Modifier.weight(1f))
                         Switch(checked = labels, onCheckedChange = { labels = it })
@@ -173,8 +167,8 @@ class WidgetConfigActivity : ComponentActivity() {
                     Button(
                         onClick = {
                             val config = WidgetConfig(
-                                packages = selectedOrder, columns = 2, iconSize = iconSize.toInt(),
-                                gap = gap.toInt(), showLabels = labels, backgroundColor = backgroundColor
+                                packages = selectedOrder, columns = 2, iconSize = 40,
+                                gap = 5, showLabels = labels, backgroundColor = backgroundColor
                             )
                             if (isDefaultSetup) {
                                 WidgetPrefs.saveDefault(this@WidgetConfigActivity, config)

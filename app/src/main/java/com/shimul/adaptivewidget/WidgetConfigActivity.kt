@@ -63,7 +63,7 @@ class WidgetConfigActivity : ComponentActivity() {
         val initial = if (isDefaultSetup) WidgetPrefs.loadDefault(this) else WidgetPrefs.load(this, id)
         setContent {
             var selectedOrder by remember { mutableStateOf(initial.packages.filter { p -> apps.any { it.pkg == p } }) }
-            var columns by remember { mutableIntStateOf(initial.columns) }
+            var columns by remember { mutableIntStateOf(2) }
             var iconSize by remember { mutableFloatStateOf(initial.iconSize.toFloat()) }
             var gap by remember { mutableFloatStateOf(initial.gap.toFloat()) }
             var labels by remember { mutableStateOf(initial.showLabels) }
@@ -82,10 +82,6 @@ class WidgetConfigActivity : ComponentActivity() {
                     Text("Choose apps for your widget", color = Color.White, fontSize = 22.sp)
                     Text("${selectedOrder.size} apps selected", color = Color(0xFF75E0C2), fontSize = 14.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("Columns · $columns", color = Color.White)
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        (2..6).forEach { n -> FilterChip(selected = columns == n, onClick = { columns = n }, label = { Text("$n") }) }
-                    }
                     Text("Icon size · ${iconSize.toInt()} dp", color = Color.White)
                     Slider(value = iconSize, onValueChange = { iconSize = it }, valueRange = 24f..56f)
                     Text("Spacing · ${gap.toInt()} dp", color = Color.White)
@@ -101,12 +97,12 @@ class WidgetConfigActivity : ComponentActivity() {
                         FilterChip(selected = backgroundColor == subtle, onClick = { backgroundColor = subtle }, label = { Text("Subtle") })
                     }
                     Text("Folder preview", color = Color(0xFF75E0C2), fontSize = 16.sp)
-                    val previewApps = selectedOrder.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }.take(columns * 2)
+                    val previewApps = selectedOrder.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }.take(4)
                     if (previewApps.isEmpty()) {
                         Text("Select apps below to preview your folder.", color = Color(0xFFB7C7D1))
                     } else {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(columns),
+                            columns = GridCells.Fixed(2),
                             modifier = Modifier.fillMaxWidth().height(112.dp)
                                 .background(Color(0x33FFFFFF), RoundedCornerShape(18.dp)).padding(6.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),

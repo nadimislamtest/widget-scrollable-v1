@@ -3,14 +3,21 @@ package com.shimul.adaptivewidget
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -19,12 +26,25 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 data class AppEntry(val pkg: String, val label: String)
 
 class WidgetConfigActivity : ComponentActivity() {
+    private fun drawableBitmap(drawable: Drawable): Bitmap {
+        val w = drawable.intrinsicWidth.coerceAtLeast(1)
+        val h = drawable.intrinsicHeight.coerceAtLeast(1)
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            drawable.setBounds(0, 0, w, h)
+            drawable.draw(canvas)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
@@ -79,6 +99,30 @@ class WidgetConfigActivity : ComponentActivity() {
                         FilterChip(selected = backgroundColor == glass, onClick = { backgroundColor = glass }, label = { Text("Glass") })
                         FilterChip(selected = backgroundColor == amoled, onClick = { backgroundColor = amoled }, label = { Text("AMOLED") })
                         FilterChip(selected = backgroundColor == subtle, onClick = { backgroundColor = subtle }, label = { Text("Subtle") })
+                    }
+                    Text("Folder preview", color = Color(0xFF75E0C2), fontSize = 16.sp)
+                    val previewApps = selectedOrder.mapNotNull { pkg -> apps.firstOrNull { it.pkg == pkg } }.take(columns * 2)
+                    if (previewApps.isEmpty()) {
+                        Text("Select apps below to preview your folder.", color = Color(0xFFB7C7D1))
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
+                            modifier = Modifier.fillMaxWidth().height(112.dp)
+                                .background(Color(0x332FFFFFFF), RoundedCornerShape(18.dp)).padding(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            gridItems(previewApps, key = { it.pkg }) { app ->
+                                val bitmap = remember(app.pkg) { drawableBitmap(packageManager.getApplicationIcon(app.pkg)) }
+                                Column(
+                                    Modifier.fillMaxWidth().background(Color(0x33FFFFFF), RoundedCornerShape(12.dp)).padding(4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Image(bitmap.asImageBitmap(), app.label, Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)))
+                                    if (labels) Text(app.label, color = Color.White, fontSize = 9.sp, maxLines = 1)
+                                }
+                            }
+                        }
                     }
                     OutlinedTextField(
                         value = query, onValueChange = { query = it },

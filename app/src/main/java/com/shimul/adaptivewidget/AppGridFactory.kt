@@ -24,7 +24,7 @@ class AppGridFactory(private val c:Context,private val id:Int):RemoteViewsServic
     private fun dimensions():Pair<Int,Int> {
         val o=AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
         val landscape=c.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE
-        val wk=if(landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+        val wk=AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
         val hk=if(landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
         val w=o.getInt(wk,o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,110)).coerceAtLeast(64)
         val h=o.getInt(hk,o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,70)).coerceAtLeast(64)

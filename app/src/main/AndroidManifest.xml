@@ -5,6 +5,7 @@
         android:label="Adaptive Widgets"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:icon="@drawable/ic_widget">
+        <activity android:name=".AppLaunchActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay"/>
         <activity android:name=".WidgetConfigActivity" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
         </activity>

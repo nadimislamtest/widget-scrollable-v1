@@ -1,20 +1,11 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="4dp"
-    android:background="@drawable/widget_background">
-    <GridView
-        android:id="@+id/widget_grid"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:numColumns="auto_fit"
-        android:horizontalSpacing="4dp"
-        android:verticalSpacing="4dp"
-        android:stretchMode="columnWidth"
-        android:gravity="center"
-        android:clipToPadding="true"
-        android:scrollbars="none"
-        android:padding="2dp"/>
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:padding="5dp" android:background="@drawable/widget_background">
+    <GridView android:id="@+id/widget_grid" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:numColumns="auto_fit" android:horizontalSpacing="5dp" android:verticalSpacing="5dp"
+        android:stretchMode="columnWidth" android:gravity="center" android:clipToPadding="true"
+        android:scrollbars="none" android:padding="3dp"/>
+    <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:text="Select apps to create your folder" android:textColor="#FFFFFFFF"
+        android:textSize="13sp" android:padding="16dp" android:visibility="gone"/>
+</FrameLayout>

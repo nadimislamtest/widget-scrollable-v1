@@ -1,10 +1,10 @@
-name: Android APK Build
+name: FlexGrid Widget APK Build
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 concurrency:
-  group: adaptive-widgets-build
+  group: flexgrid-widget-build
   cancel-in-progress: true
 permissions:
   contents: read
@@ -14,6 +14,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Replace old project with uploaded FlexGrid source ZIP
+        shell: bash
+        run: |
+          ZIP="$(find . -maxdepth 1 -type f -name 'FlexGridWidget*.zip' | head -n 1)"
+          if [ -z "$ZIP" ]; then
+            echo "::error::Upload the new FlexGridWidget ZIP to the repository root first."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/flexgrid-source"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/flexgrid-source"
+          if [ ! -f "$RUNNER_TEMP/flexgrid-source/FlexGridWidget/settings.gradle.kts" ]; then
+            echo "::error::The uploaded ZIP does not contain FlexGridWidget/settings.gradle.kts"
+            exit 1
+          fi
+          ZIP_NAME="$(basename "$ZIP")"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name "$ZIP_NAME" -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/flexgrid-source/FlexGridWidget/." .
+          echo "Using source archive: $ZIP_NAME"
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -27,18 +45,14 @@ jobs:
           accept-android-sdk-licenses: true
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
-      - name: Build Release APK
-        run: gradle --no-daemon assembleRelease
+      - name: Build and test APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease --stacktrace
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Adaptive-Widgets-APKs
+          name: FlexGrid-APKs
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
